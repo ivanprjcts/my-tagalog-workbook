@@ -65,6 +65,7 @@ export function ExerciseRunner({
   onFinish,
 }: ExerciseRunnerProps) {
   const [index, setIndex] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const [answer, setAnswer] = useState<ExerciseAnswer>(() => emptyAnswer(exercises[0]));
   const [grade, setGrade] = useState<GradeResult | null>(null);
   const [results, setResults] = useState<ExerciseResultItem[]>([]);
@@ -78,6 +79,7 @@ export function ExerciseRunner({
 
   const reset = () => {
     setIndex(0);
+    setAttempt((current) => current + 1);
     setAnswer(emptyAnswer(exercises[0]));
     setGrade(null);
     setResults([]);
@@ -205,6 +207,7 @@ export function ExerciseRunner({
             answer={answer}
             onChange={setAnswer}
             disabled={Boolean(grade)}
+            attempt={attempt}
           />
         </div>
 

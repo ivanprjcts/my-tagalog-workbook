@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { McqExercise } from '@/content/schema';
+import type { MatchingExercise, McqExercise } from '@/content/schema';
 import { ExerciseRunner } from '../ExerciseRunner';
 
 const mcq: McqExercise = {
@@ -51,5 +51,72 @@ describe('ExerciseRunner', () => {
   it('does not allow checking before an answer is selected', () => {
     render(<ExerciseRunner exercises={[mcq]} title="Test" />);
     expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
+  });
+
+  it('keeps the option order stable while answering and resets it on a retry', async () => {
+    const user = userEvent.setup();
+    const fiveOptions: McqExercise = {
+      id: 'mcq-1',
+      type: 'mcq',
+      prompt: 'Pick one.',
+      options: [
+        { id: 'a', text: 'A' },
+        { id: 'b', text: 'B' },
+        { id: 'c', text: 'C' },
+        { id: 'd', text: 'D' },
+        { id: 'e', text: 'E' },
+      ],
+      correctOptionId: 'a',
+      explanation: 'A is correct.',
+    };
+
+    const optionOrder = () =>
+      screen.getAllByRole('radio').map((input) => input.closest('label')?.textContent?.trim() ?? '');
+
+    render(<ExerciseRunner exercises={[fiveOptions]} title="Test" mode="check" />);
+    const firstOrder = optionOrder();
+
+    await user.click(screen.getByLabelText('A'));
+    expect(optionOrder()).toEqual(firstOrder);
+
+    await user.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(optionOrder()).toEqual(firstOrder);
+
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(optionOrder()).not.toEqual(firstOrder);
+  });
+
+  it('shuffles matching choices and still grades by the chosen text', async () => {
+    const user = userEvent.setup();
+    const matching: MatchingExercise = {
+      id: 'matching-test',
+      type: 'matching',
+      prompt: 'Match each item.',
+      pairs: [
+        { left: 'a', right: 'one' },
+        { left: 'b', right: 'two' },
+        { left: 'c', right: 'three' },
+      ],
+      explanation: 'a is one, b is two, c is three.',
+    };
+
+    render(<ExerciseRunner exercises={[matching]} title="Test" />);
+
+    const select = screen.getByLabelText('Match for a');
+    const options = within(select)
+      .getAllByRole('option')
+      .map((option) => option.textContent?.trim())
+      .filter((option) => option && option !== 'Choose a match');
+
+    expect(options).not.toEqual(['one', 'two', 'three']);
+
+    await user.selectOptions(screen.getByLabelText('Match for a'), 'one');
+    await user.selectOptions(screen.getByLabelText('Match for b'), 'two');
+    await user.selectOptions(screen.getByLabelText('Match for c'), 'three');
+    await user.click(screen.getByRole('button', { name: 'Check answer' }));
+
+    expect(screen.getByText('Correct')).toBeInTheDocument();
   });
 });

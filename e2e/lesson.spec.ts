@@ -22,6 +22,20 @@ test('lesson renders and the first practice question gives feedback', async ({ p
   await expect(practice.getByText('How many letters are in the modern Filipino alphabet?')).toBeVisible();
 });
 
+test('shuffled lesson options hydrate without a mismatch warning', async ({ page }) => {
+  const hydrationErrors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /hydrat/i.test(message.text())) {
+      hydrationErrors.push(message.text());
+    }
+  });
+
+  await page.goto(LESSON);
+  await expect(page.locator('#practice')).toBeVisible();
+
+  expect(hydrationErrors).toEqual([]);
+});
+
 test('lesson check records completion and survives a reload', async ({ page }) => {
   await page.goto(LESSON);
   const check = page.locator('#lesson-check');

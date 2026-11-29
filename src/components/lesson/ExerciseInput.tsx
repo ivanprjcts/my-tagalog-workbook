@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import type {
   CategorizationExercise,
   Exercise,
@@ -9,6 +10,7 @@ import type {
   WordBankExercise,
 } from '@/content/schema';
 import type { ExerciseAnswer } from '@/lib/exercises/grading';
+import { shuffleKey, shuffleMatchingOptions, shuffleWithSeed } from '@/lib/exercises/shuffle';
 import { AudioButton } from './AudioButton';
 
 interface ExerciseInputProps {
@@ -16,10 +18,12 @@ interface ExerciseInputProps {
   answer: ExerciseAnswer;
   onChange: (answer: ExerciseAnswer) => void;
   disabled?: boolean;
+  attempt?: number;
 }
 
 function optionList(
-  exercise: { id: string; options: Array<{ id: string; text: string }> },
+  exerciseId: string,
+  options: Array<{ id: string; text: string }>,
   multi: boolean,
   answer: ExerciseAnswer,
   onChange: (answer: ExerciseAnswer) => void,
@@ -29,7 +33,7 @@ function optionList(
     const selected = Array.isArray(answer) ? answer : [];
     return (
       <div className="space-y-2">
-        {exercise.options.map((option) => {
+        {options.map((option) => {
           const checked = selected.includes(option.id);
           return (
             <label
@@ -57,7 +61,7 @@ function optionList(
 
   return (
     <div className="space-y-2">
-      {exercise.options.map((option) => (
+      {options.map((option) => (
         <label
           key={option.id}
           className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition-colors ${
@@ -66,7 +70,7 @@ function optionList(
         >
           <input
             type="radio"
-            name={exercise.id}
+            name={exerciseId}
             className="mt-0.5 h-4 w-4"
             checked={answer === option.id}
             disabled={disabled}
@@ -79,21 +83,36 @@ function optionList(
   );
 }
 
-export function ExerciseInput({ exercise, answer, onChange, disabled }: ExerciseInputProps) {
+export function ExerciseInput({ exercise, answer, onChange, disabled, attempt = 0 }: ExerciseInputProps) {
+  const shuffledOptions = useMemo(() => {
+    if (exercise.type === 'mcq' || exercise.type === 'listening' || exercise.type === 'multi-select') {
+      return shuffleWithSeed(exercise.options, shuffleKey(exercise.id, 'options', attempt));
+    }
+    return null;
+  }, [attempt, exercise]);
+
+  const shuffledMatches = useMemo(() => {
+    if (exercise.type !== 'matching') return [];
+    return shuffleMatchingOptions(
+      exercise.pairs.map((pair) => pair.right),
+      shuffleKey(exercise.id, 'matches', attempt),
+    );
+  }, [attempt, exercise]);
+
   switch (exercise.type) {
     case 'mcq':
-      return optionList(exercise, false, answer, onChange, disabled);
+      return optionList(exercise.id, shuffledOptions ?? exercise.options, false, answer, onChange, disabled);
 
     case 'listening':
       return (
         <div className="space-y-4">
           <AudioButton text={exercise.audioText} label="Play audio" />
-          {optionList(exercise, false, answer, onChange, disabled)}
+          {optionList(exercise.id, shuffledOptions ?? exercise.options, false, answer, onChange, disabled)}
         </div>
       );
 
     case 'multi-select':
-      return optionList(exercise, true, answer, onChange, disabled);
+      return optionList(exercise.id, shuffledOptions ?? exercise.options, true, answer, onChange, disabled);
 
     case 'fill-blank': {
       const fill = exercise as FillBlankExercise;
@@ -196,9 +215,9 @@ export function ExerciseInput({ exercise, answer, onChange, disabled }: Exercise
                 aria-label={`Match for ${pair.left}`}
               >
                 <option value="">Choose a match</option>
-                {matching.pairs.map((option) => (
-                  <option key={option.right} value={option.right}>
-                    {option.right}
+                {shuffledMatches.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
                   </option>
                 ))}
               </select>
