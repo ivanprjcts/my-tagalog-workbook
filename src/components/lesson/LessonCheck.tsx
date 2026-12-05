@@ -1,6 +1,7 @@
 'use client';
 
 import type { Lesson } from '@/content/schema';
+import { getLessonReviewHref } from '@/lib/quizzes';
 import { useProgress } from '@/lib/progress/useProgress';
 import { Badge } from '@/components/ui/Badge';
 import { ExerciseRunner, type ExerciseSummary } from './ExerciseRunner';
@@ -9,6 +10,12 @@ export function LessonCheck({ lesson }: { lesson: Lesson }) {
   const { getLessonProgress, recordLessonScore } = useProgress();
   const progress = getLessonProgress(lesson.id);
   const passScore = lesson.check.passScore ?? 80;
+  const reviewLinks = Object.fromEntries(
+    lesson.check.questions.map((question) => [
+      question.id,
+      { href: getLessonReviewHref(lesson), label: lesson.title },
+    ]),
+  );
 
   const handleFinish = (summary: ExerciseSummary) => {
     recordLessonScore(lesson.id, {
@@ -38,6 +45,7 @@ export function LessonCheck({ lesson }: { lesson: Lesson }) {
         mode="check"
         passScore={passScore}
         onFinish={handleFinish}
+        reviewLinks={reviewLinks}
       />
     </section>
   );

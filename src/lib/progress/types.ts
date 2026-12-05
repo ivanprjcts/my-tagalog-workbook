@@ -38,6 +38,8 @@ export interface ProgressState {
   schemaVersion: typeof PROGRESS_SCHEMA_VERSION;
   lessons: Record<string, LessonProgress>;
   cards: Record<string, CardProgress>;
+  /** Completed unit and exam quiz attempts, keyed by quiz id. */
+  quizzes: Record<string, QuizProgress>;
   /** Local calendar day (YYYY-MM-DD) to seconds studied. */
   activity: Record<string, number>;
   settings: ProgressSettings;
@@ -61,4 +63,28 @@ export interface LessonScore {
   passed: boolean;
   totalQuestions: number;
   correctAnswers: number;
+}
+
+export interface QuizTagScore {
+  correct: number;
+  total: number;
+}
+
+export interface QuizAttempt {
+  score: number;
+  passed: boolean;
+  totalQuestions: number;
+  correctAnswers: number;
+  tagBreakdown: Record<string, QuizTagScore>;
+  completedAt: number;
+}
+
+export interface QuizProgress {
+  quizId: string;
+  attempts: number;
+  bestScore?: number;
+  lastScore?: number;
+  lastPassed?: boolean;
+  history: QuizAttempt[];
+  updatedAt: number;
 }

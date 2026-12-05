@@ -36,16 +36,28 @@ describe('ExerciseRunner', () => {
     expect(onFinish.mock.calls[0][0].score).toBe(100);
   });
 
-  it('shows the model answer and explanation after a wrong answer', async () => {
+  it('shows the model answer, explanation and review link after a wrong answer', async () => {
     const user = userEvent.setup();
-    render(<ExerciseRunner exercises={[mcq]} title="Test" />);
+    render(
+      <ExerciseRunner
+        exercises={[mcq]}
+        title="Test"
+        mode="check"
+        reviewLinks={{ 'mcq-1': { href: '/units/unit-1/lessons/test#lesson-check', label: 'Test lesson' } }}
+      />,
+    );
 
     await user.click(screen.getByLabelText('B'));
     await user.click(screen.getByRole('button', { name: 'Check answer' }));
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
 
-    expect(screen.getByText('Not quite')).toBeInTheDocument();
-    expect(screen.getByText(/Model answer/)).toBeInTheDocument();
+    expect(screen.getByText(/Your answer:/)).toBeInTheDocument();
+    expect(screen.getByText(/Answer:/)).toBeInTheDocument();
     expect(screen.getByText('A is a vowel.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review Test lesson →' })).toHaveAttribute(
+      'href',
+      '/units/unit-1/lessons/test#lesson-check',
+    );
   });
 
   it('does not allow checking before an answer is selected', () => {

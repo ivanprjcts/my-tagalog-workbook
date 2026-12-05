@@ -5,6 +5,7 @@ import { A1_OUTLINE } from '@/content/a1/outline';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { UnitQuiz } from '@/components/lesson/UnitQuiz';
+import { buildUnitQuizDefinition, resolveQuizQuestions } from '@/lib/quizzes';
 import { Badge } from '@/components/ui/Badge';
 import { buttonStyles } from '@/components/ui/Button';
 
@@ -28,7 +29,16 @@ export default async function UnitQuizPage({ params }: UnitQuizPageProps) {
     notFound();
   }
 
-  const questions = unit.lessons.flatMap((lesson) => lesson.check.questions.slice(0, 3));
+  const definition = buildUnitQuizDefinition(unit.id);
+  if (!definition) notFound();
+
+  const questions = resolveQuizQuestions(definition);
+  const lessons = unit.lessons.map((lesson) => ({
+    id: lesson.id,
+    title: lesson.title,
+    slug: lesson.slug,
+    order: lesson.order,
+  }));
 
   return (
     <div>
@@ -45,12 +55,12 @@ export default async function UnitQuizPage({ params }: UnitQuizPageProps) {
       <PageHeader
         eyebrow={`Unit ${outline.order} review`}
         title={`${outline.title} — unit quiz`}
-        description="A representative quiz from the six lesson checks. It is a self-check: your lesson progress is not changed by this quiz yet."
+        description="A representative quiz from the six lesson checks. It unlocks when every lesson is complete; your best and latest scores are saved."
         meta={
           <>
             <Badge tone="accent">A1</Badge>
             <Badge tone="neutral">{questions.length} questions</Badge>
-            <Badge tone="neutral">Pass: 80%</Badge>
+            <Badge tone="neutral">Pass: {definition.passScore}%</Badge>
           </>
         }
         actions={
@@ -61,7 +71,7 @@ export default async function UnitQuizPage({ params }: UnitQuizPageProps) {
       />
 
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        <UnitQuiz title={`${outline.title} review`} questions={questions} />
+        <UnitQuiz definition={definition} questions={questions} lessons={lessons} />
       </div>
     </div>
   );

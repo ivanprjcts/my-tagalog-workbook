@@ -14,6 +14,10 @@ export function getLessonProgress(state: ProgressState, lessonId: string) {
   );
 }
 
+export function getQuizProgress(state: ProgressState, quizId: string) {
+  return state.quizzes[quizId];
+}
+
 export function getTotalStudySeconds(state: ProgressState): number {
   return Object.values(state.activity).reduce((total, seconds) => total + seconds, 0);
 }

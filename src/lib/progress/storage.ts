@@ -45,10 +45,37 @@ const cardProgressSchema = z.object({
   lastReviewedAt: z.number().optional(),
 });
 
+const quizTagScoreSchema = z.object({
+  correct: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+});
+
+const quizAttemptSchema = z.object({
+  score: z.number().min(0).max(100),
+  passed: z.boolean(),
+  totalQuestions: z.number().int().nonnegative(),
+  correctAnswers: z.number().int().nonnegative(),
+  tagBreakdown: z.record(z.string(), quizTagScoreSchema),
+  completedAt: z.number(),
+});
+
+const quizProgressSchema = z.object({
+  quizId: z.string(),
+  attempts: z.number().int().nonnegative(),
+  bestScore: z.number().min(0).max(100).optional(),
+  lastScore: z.number().min(0).max(100).optional(),
+  lastPassed: z.boolean().optional(),
+  history: z.array(quizAttemptSchema),
+  updatedAt: z.number(),
+});
+
 const progressStateSchema = z.object({
   schemaVersion: z.literal(PROGRESS_SCHEMA_VERSION),
   lessons: z.record(z.string(), lessonProgressSchema),
   cards: z.record(z.string(), cardProgressSchema),
+  // Older saved states predate unit-quiz persistence. Defaulting to an empty
+  // record keeps them loadable without a schema-version bump.
+  quizzes: z.record(z.string(), quizProgressSchema).default({}),
   activity: z.record(z.string(), z.number().nonnegative()),
   settings: z.object({
     audioEnabled: z.boolean(),
@@ -70,6 +97,7 @@ export function createDefaultProgress(now = Date.now()): ProgressState {
     schemaVersion: PROGRESS_SCHEMA_VERSION,
     lessons: {},
     cards: {},
+    quizzes: {},
     activity: {},
     settings: {
       audioEnabled: true,

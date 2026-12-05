@@ -20,6 +20,7 @@ export function useProgress(totalLessons = 0) {
     setLastSection: progressStore.setLastSection,
     addLessonTime: progressStore.addLessonTime,
     recordLessonScore: progressStore.recordLessonScore,
+    recordQuizScore: progressStore.recordQuizScore,
     completeLesson: progressStore.completeLesson,
     gradeCard: progressStore.gradeCard,
     updateSettings: progressStore.updateSettings,

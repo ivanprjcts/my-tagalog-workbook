@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import type { Exercise } from '@/content/schema';
 import {
@@ -36,10 +37,28 @@ interface ExerciseRunnerProps {
   mode?: 'practice' | 'check';
   passScore?: number;
   onFinish?: (summary: ExerciseSummary) => void;
+  onRetry?: () => void;
+  reviewLinks?: Record<string, { href: string; label: string }>;
 }
 
 function pointsFor(exercise: Exercise) {
   return exercise.points ?? 1;
+}
+
+function formatAnswer(exercise: Exercise, answer: ExerciseAnswer): string {
+  if (exercise.type === 'mcq' || exercise.type === 'listening') {
+    const selected = typeof answer === 'string' ? answer : '';
+    return exercise.options.find((option) => option.id === selected)?.text ?? selected;
+  }
+  if (exercise.type === 'multi-select') {
+    const selected = Array.isArray(answer) ? answer : [];
+    return selected
+      .map((id) => exercise.options.find((option) => option.id === id)?.text ?? id)
+      .join(', ');
+  }
+  if (typeof answer === 'string') return answer;
+  if (Array.isArray(answer)) return answer.join(' ');
+  return '';
 }
 
 function buildSummary(results: ExerciseResultItem[], passScore: number): ExerciseSummary {
@@ -63,6 +82,8 @@ export function ExerciseRunner({
   mode = 'practice',
   passScore = 80,
   onFinish,
+  onRetry,
+  reviewLinks,
 }: ExerciseRunnerProps) {
   const [index, setIndex] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -85,6 +106,7 @@ export function ExerciseRunner({
     setResults([]);
     setFinished(false);
     setSummary(null);
+    onRetry?.();
   };
 
   const check = () => {
@@ -150,10 +172,24 @@ export function ExerciseRunner({
                   {item.grade.correct ? 'Correct' : 'Review'}
                 </span>
               </div>
+              {!item.grade.correct && formatAnswer(item.exercise, item.answer) && (
+                <p className="mt-1 text-ink-muted">
+                  Your answer: <strong className="text-ink">{formatAnswer(item.exercise, item.answer)}</strong>
+                </p>
+              )}
               {!item.grade.correct && (
                 <p className="mt-1 text-ink-muted">
                   Answer: <strong className="text-ink">{item.grade.expected}</strong>
                 </p>
+              )}
+              <p className="mt-1 text-ink-muted">{item.grade.explanation}</p>
+              {!item.grade.correct && reviewLinks?.[item.exercise.id] && (
+                <Link
+                  href={reviewLinks[item.exercise.id].href}
+                  className="mt-2 inline-block text-xs font-bold text-accent-strong hover:underline"
+                >
+                  Review {reviewLinks[item.exercise.id].label} →
+                </Link>
               )}
             </div>
           ))}

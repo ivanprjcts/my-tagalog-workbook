@@ -5,6 +5,7 @@ import { A1_OUTLINE } from '@/content/a1/outline';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { LessonCard } from '@/components/LessonCard';
+import { UnitQuizLink } from '@/components/lesson/UnitQuizLink';
 import { Badge } from '@/components/ui/Badge';
 import { buttonStyles } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -54,9 +55,7 @@ export default async function UnitDetailPage({ params }: UnitDetailPageProps) {
                 Start this unit
               </Link>
               {availableLessons.length === outline.lessonTitles.length && (
-                <Link href={`/units/${outline.id}/quiz`} className={buttonStyles('secondary', 'md')}>
-                  Unit quiz
-                </Link>
+                <UnitQuizLink unitId={outline.id} lessonIds={availableLessons.map((lesson) => lesson.id)} />
               )}
             </>
           ) : (
@@ -124,15 +123,18 @@ export default async function UnitDetailPage({ params }: UnitDetailPageProps) {
           <Card className="mt-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-xl font-black text-ink">Ready for the unit quiz?</h2>
+                <h2 className="text-xl font-black text-ink">Unit quiz</h2>
                 <p className="mt-1 max-w-2xl text-sm text-ink-muted">
-                  Try a representative quiz drawn from the six lesson checks. It shows a skill breakdown so you know
-                  what to review before Unit 2.
+                  Unlocks when all six lessons are complete. It draws from the lesson checks and shows a skill
+                  breakdown, with your best and latest scores saved.
                 </p>
               </div>
-              <Link href={`/units/${outline.id}/quiz`} className={buttonStyles('primary', 'md')}>
-                Take the quiz
-              </Link>
+              <UnitQuizLink
+                unitId={outline.id}
+                lessonIds={availableLessons.map((lesson) => lesson.id)}
+                variant="primary"
+                label="Take the quiz"
+              />
             </div>
           </Card>
         )}

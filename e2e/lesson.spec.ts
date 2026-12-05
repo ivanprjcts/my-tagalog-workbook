@@ -135,10 +135,59 @@ test('Unit 2 unit quiz loads', async ({ page }) => {
   await expect(page.getByText('18 questions', { exact: true })).toBeVisible();
 });
 
-test('unit quiz loads and grades the first question', async ({ page }) => {
+test('unit quiz is locked until all lessons are complete', async ({ page }) => {
   await page.goto('/units/unit-1/quiz');
   await expect(page.getByRole('heading', { name: /unit quiz/i, level: 1 })).toBeVisible();
-  await page.getByLabel('28 letters', { exact: true }).check();
+  await expect(page.getByText('Unit quiz locked')).toBeVisible();
+  await expect(page.getByText(/Complete all 6 lessons/)).toBeVisible();
+});
+
+test('unit quiz unlocks and grades the first question', async ({ page }) => {
+  await page.addInitScript(() => {
+    const lessonIds = [
+      'sounds-and-spelling',
+      'greetings-and-politeness',
+      'names-and-introductions',
+      'people-and-pronouns',
+      'numbers-and-money',
+      'survival-phrases',
+    ];
+    const now = Date.now();
+    const lessons = Object.fromEntries(
+      lessonIds.map((lessonId) => [
+        lessonId,
+        {
+          lessonId,
+          status: 'completed',
+          timeSpentMs: 0,
+          attempts: 1,
+          bestScore: 100,
+          lastScore: 100,
+          completedAt: now,
+          updatedAt: now,
+        },
+      ]),
+    );
+    localStorage.setItem(
+      'tagalog-workbook-progress-v2',
+      JSON.stringify({
+        schemaVersion: 2,
+        lessons,
+        cards: {},
+        quizzes: {},
+        activity: {},
+        settings: { audioEnabled: true, translationVisible: false },
+        lastAccess: now,
+        createdAt: now,
+      }),
+    );
+  });
+
+  await page.goto('/units/unit-1/quiz');
+  await expect(page.getByRole('heading', { name: /unit quiz/i, level: 1 })).toBeVisible();
+  await expect(page.getByText('Unit quiz locked')).toHaveCount(0);
+  await expect(page.getByText('Which Spanish-derived number means fifty?')).toBeVisible();
+  await page.getByLabel('singkuwenta', { exact: true }).check();
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expect(page.getByText('Correct', { exact: true })).toBeVisible();
 });

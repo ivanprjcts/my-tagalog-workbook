@@ -13,6 +13,8 @@ import type {
   LessonScore,
   ProgressSettings,
   ProgressState,
+  QuizAttempt,
+  QuizProgress,
   ReviewGrade,
 } from './types';
 
@@ -33,6 +35,7 @@ class ProgressStore {
     this.setLastSection = this.setLastSection.bind(this);
     this.addLessonTime = this.addLessonTime.bind(this);
     this.recordLessonScore = this.recordLessonScore.bind(this);
+    this.recordQuizScore = this.recordQuizScore.bind(this);
     this.completeLesson = this.completeLesson.bind(this);
     this.gradeCard = this.gradeCard.bind(this);
     this.updateSettings = this.updateSettings.bind(this);
@@ -169,6 +172,28 @@ class ProgressStore {
       return {
         ...state,
         lessons: { ...state.lessons, [lessonId]: lesson },
+        lastAccess: now,
+      };
+    });
+  }
+
+  recordQuizScore(quizId: string, attempt: Omit<QuizAttempt, 'completedAt'>) {
+    const now = nowIso();
+    this.update((state) => {
+      const previous = state.quizzes[quizId];
+      const history = [...(previous?.history ?? []), { ...attempt, completedAt: now }].slice(-20);
+      const quiz: QuizProgress = {
+        quizId,
+        attempts: (previous?.attempts ?? 0) + 1,
+        bestScore: Math.max(previous?.bestScore ?? 0, attempt.score),
+        lastScore: attempt.score,
+        lastPassed: attempt.passed,
+        history,
+        updatedAt: now,
+      };
+      return {
+        ...state,
+        quizzes: { ...state.quizzes, [quizId]: quiz },
         lastAccess: now,
       };
     });

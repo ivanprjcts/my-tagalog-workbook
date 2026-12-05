@@ -92,6 +92,39 @@ describe('progress storage', () => {
     expect(result.error).toBeUndefined();
   });
 
+  it('round-trips quiz attempts and loads older states without a quizzes field', () => {
+    const storage = new MemoryStorage();
+    const state = createDefaultProgress(1000);
+    state.quizzes['unit-1-quiz'] = {
+      quizId: 'unit-1-quiz',
+      attempts: 1,
+      bestScore: 80,
+      lastScore: 80,
+      lastPassed: true,
+      history: [
+        {
+          score: 80,
+          passed: true,
+          totalQuestions: 18,
+          correctAnswers: 15,
+          tagBreakdown: { grammar: { correct: 5, total: 6 } },
+          completedAt: 2000,
+        },
+      ],
+      updatedAt: 2000,
+    };
+    saveProgress(state, storage);
+
+    const loaded = loadProgress(storage);
+    expect(loaded.quizzes['unit-1-quiz'].bestScore).toBe(80);
+    expect(loaded.quizzes['unit-1-quiz'].history[0].tagBreakdown.grammar.correct).toBe(5);
+
+    const olderState = { ...state, quizzes: undefined };
+    storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(olderState));
+    const olderLoaded = loadProgress(storage);
+    expect(olderLoaded.quizzes).toEqual({});
+  });
+
   it('rejects a file that is not JSON', () => {
     const result = importProgress('not json');
     expect(result.state).toBeNull();
