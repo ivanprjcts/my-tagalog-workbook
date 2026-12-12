@@ -141,6 +141,32 @@ export const lesson01SoundsAndSpelling: Lesson = {
           english: 'Good morning',
         },
       ],
+      contrasts: [
+        {
+          word: 'oo',
+          syllables: ['o', 'o'],
+          english: 'yes',
+          note: 'Two clear syllables: o-o. Do not glide it into one long o.',
+        },
+        {
+          word: 'silya',
+          syllables: ['sil', 'ya'],
+          english: 'chair',
+          note: 'The l closes the first syllable. Spanish silla is si-lla, so the split is different.',
+        },
+        {
+          word: 'eskuwela',
+          syllables: ['es', 'ku', 'we', 'la'],
+          english: 'school',
+          note: 'Four syllables. Spanish escuela is es-cue-la; Tagalog separates ku and we.',
+        },
+        {
+          word: 'pamilya',
+          syllables: ['pa', 'mil', 'ya'],
+          english: 'family',
+          note: 'The l closes mil. Spanish familia is fa-mi-lia; Tagalog keeps ya as its own syllable.',
+        },
+      ],
     },
     {
       type: 'callout',

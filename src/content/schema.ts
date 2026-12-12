@@ -166,6 +166,14 @@ export const syllableWordSchema = z.object({
 });
 export type SyllableWord = z.infer<typeof syllableWordSchema>;
 
+export const syllableContrastSchema = z.object({
+  word: z.string().min(1),
+  english: z.string().min(1),
+  syllables: z.array(z.string().min(1)).min(2),
+  note: z.string().min(1),
+});
+export type SyllableContrast = z.infer<typeof syllableContrastSchema>;
+
 export const syllablesSectionSchema = z.object({
   type: z.literal('syllables'),
   ...sectionBase,
@@ -173,6 +181,7 @@ export const syllablesSectionSchema = z.object({
   description: z.string().optional(),
   drills: z.array(syllableDrillSchema).min(1).optional(),
   words: z.array(syllableWordSchema).min(1),
+  contrasts: z.array(syllableContrastSchema).min(1).optional(),
 });
 export type SyllablesSection = z.infer<typeof syllablesSectionSchema>;
 

@@ -154,6 +154,28 @@ function TableBlock({ section }: { section: TableSection }) {
   );
 }
 
+function SyllableChips({ syllables, keyPrefix }: { syllables: string[]; keyPrefix: string }) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {syllables.map((syllable, index) => (
+          <Fragment key={`${keyPrefix}-${syllable}-${index}`}>
+            {index > 0 && (
+              <span aria-hidden="true" className="text-sm text-ink-muted">
+                ·
+              </span>
+            )}
+            <span className="rounded-lg border border-emerald-200 bg-accent-soft px-2.5 py-1 font-mono text-sm font-bold text-accent-strong">
+              {syllable}
+            </span>
+          </Fragment>
+        ))}
+      </div>
+      <span className="sr-only">Read as {syllables.join('-')}</span>
+    </>
+  );
+}
+
 function SyllablesBlock({ section }: { section: SyllablesSection }) {
   return (
     <section>
@@ -196,24 +218,37 @@ function SyllablesBlock({ section }: { section: SyllablesSection }) {
               <span className="text-lg font-black text-ink">{item.word}</span>
               <span className="text-sm text-ink-muted">{item.english}</span>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {item.syllables.map((syllable, index) => (
-                <Fragment key={`${item.word}-${syllable}-${index}`}>
-                  {index > 0 && (
-                    <span aria-hidden="true" className="text-sm text-ink-muted">
-                      ·
-                    </span>
-                  )}
-                  <span className="rounded-lg border border-emerald-200 bg-accent-soft px-2.5 py-1 font-mono text-sm font-bold text-accent-strong">
-                    {syllable}
-                  </span>
-                </Fragment>
-              ))}
+            <div className="mt-3">
+              <SyllableChips syllables={item.syllables} keyPrefix={item.word} />
             </div>
-            <span className="sr-only">Read as {item.syllables.join('-')}</span>
           </li>
         ))}
       </ul>
+
+      {section.contrasts && (
+        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
+          <h3 className="text-base font-bold text-amber-900">Spanish-speaker watch-outs</h3>
+          <p className="mt-1 text-sm text-ink-muted">
+            These words look familiar, but Tagalog keeps the consonants and vowels in different syllables.
+          </p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {section.contrasts.map((item) => (
+              <li key={item.word} className="rounded-lg border border-line bg-white p-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <span className="text-base font-black text-ink">{item.word}</span>
+                  <span className="text-sm text-ink-muted">{item.english}</span>
+                </div>
+                <div className="mt-2">
+                  <SyllableChips syllables={item.syllables} keyPrefix={item.word} />
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+                  <InlineText text={item.note} />
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
