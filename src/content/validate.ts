@@ -140,6 +140,18 @@ function validateQuiz(quiz: Quiz, path: string, problems: ContentProblem[]) {
 
 function validateLesson(lesson: Lesson, path: string, problems: ContentProblem[]) {
   if (lesson.sections.length === 0) add(problems, path, 'lesson must have at least one section');
+  lesson.sections.forEach((section, sectionIndex) => {
+    if (section.type !== 'table') return;
+    section.rows.forEach((row, rowIndex) => {
+      if (row.values.length !== section.columns.length) {
+        add(
+          problems,
+          `${path}.sections[${sectionIndex}].rows[${rowIndex}]`,
+          `table row "${row.label}" has ${row.values.length} values but the table has ${section.columns.length} columns`,
+        );
+      }
+    });
+  });
   checkUnique(problems, `${path}.vocabulary`, lesson.vocabulary.map((entry) => entry.id), 'vocabulary id');
   checkUnique(problems, `${path}.exercises`, lesson.exercises.map((exercise) => exercise.id), 'exercise id');
 

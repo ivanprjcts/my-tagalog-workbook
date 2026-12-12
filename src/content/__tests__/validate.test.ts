@@ -37,4 +37,15 @@ describe('A1 content validation', () => {
     const { problems } = validateCourse(broken);
     expect(problems.some((problem) => problem.message.includes('listening'))).toBe(true);
   });
+
+  it('rejects a table row with the wrong number of values', () => {
+    const broken = structuredClone(A1_COURSE);
+    const lesson = broken.units[0].lessons[0];
+    const table = lesson.sections.find((section) => section.type === 'table');
+    if (!table || table.type !== 'table') throw new Error('Fixture changed: expected a table section');
+    table.rows[0].values.pop();
+
+    const { problems } = validateCourse(broken);
+    expect(problems.some((problem) => problem.message.includes('columns'))).toBe(true);
+  });
 });

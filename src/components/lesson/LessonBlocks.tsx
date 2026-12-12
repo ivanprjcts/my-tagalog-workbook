@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { DialogueSection, LessonSection, PatternSection, TextSection } from '@/content/schema';
+import type { DialogueSection, LessonSection, PatternSection, TableSection, TextSection } from '@/content/schema';
 import { Callout } from '@/components/ui/Callout';
 import { InlineText } from '@/components/ui/InlineText';
 import { PRONUNCIATIONS } from '@/content/pronunciations';
@@ -91,6 +91,57 @@ function PatternBlock({ section }: { section: PatternSection }) {
             <InlineText text={section.commonMistake.explanation} />
           </p>
         </Callout>
+      )}
+    </section>
+  );
+}
+
+function TableBlock({ section }: { section: TableSection }) {
+  return (
+    <section>
+      <SectionTitle>{section.title}</SectionTitle>
+      {section.description && (
+        <p className="mb-4 max-w-3xl leading-relaxed text-ink-muted">
+          <InlineText text={section.description} />
+        </p>
+      )}
+      <div className="overflow-x-auto rounded-xl border border-line">
+        <table className="w-full min-w-[38rem] text-left text-sm">
+          <thead className="bg-paper-strong text-xs font-bold uppercase tracking-widest text-ink-muted">
+            <tr>
+              <th scope="col" className="px-4 py-3">
+                Comparison
+              </th>
+              {section.columns.map((column) => (
+                <th key={column} scope="col" className="px-4 py-3">
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line bg-white">
+            {section.rows.map((row) => (
+              <tr key={row.label}>
+                <th
+                  scope="row"
+                  className="px-4 py-3 align-top text-xs font-bold uppercase tracking-wide text-ink-muted"
+                >
+                  {row.label}
+                </th>
+                {row.values.map((value, index) => (
+                  <td key={index} className="whitespace-pre-line px-4 py-3 align-top leading-relaxed text-ink">
+                    <InlineText text={value} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {section.note && (
+        <p className="mt-3 text-sm text-ink-muted">
+          <InlineText text={section.note} />
+        </p>
       )}
     </section>
   );
@@ -197,6 +248,8 @@ export function LessonSectionView({
       );
     case 'review':
       return <ReviewBlock section={section} />;
+    case 'table':
+      return <TableBlock section={section} />;
     default:
       return null;
   }

@@ -56,17 +56,33 @@ export const lesson01SoundsAndSpelling: Lesson = {
       ],
     },
     {
-      type: 'text',
+      type: 'table',
       title: 'The 28-letter alphabet and the 20-letter abakada',
-      paragraphs: [
-        'The modern Filipino alphabet has 28 letters: the 26 Latin letters plus Ñ and Ng. The older abakada has 20 letters: a, b, k, d, e, g, h, i, l, m, n, ng, o, p, r, s, t, u, w, y.',
-        'The extra letters are not equally common. C, F, J, Ñ, Q, V, X and Z appear mainly in Spanish or English loanwords and in proper nouns. Native words usually use K, P, B, S and the native vowel spellings.',
+      description:
+        'Both alphabets use the same core letters. Modern Filipino adds eight letters for Spanish and English loanwords.',
+      columns: ['Abakada (20 letters)', 'Modern Filipino (28 letters)'],
+      rows: [
+        {
+          label: 'Full alphabet',
+          values: [
+            'a b k d e g h i l m\nn ng o p r s t u w y',
+            'a b ==c== d e ==f== g h i ==j== k l m n\n==ñ== ng o p ==q== r s t u ==v== w ==x== y ==z==',
+          ],
+        },
+        {
+          label: 'Added letters',
+          values: ['None', '==c== ==f== ==j== ==ñ== ==q== ==v== ==x== ==z=='],
+        },
+        {
+          label: 'Letter order',
+          values: ['Abakada order', 'Latin alphabet order'],
+        },
+        {
+          label: 'Typical use',
+          values: ['Native Tagalog words', 'Native words, plus Spanish and English loanwords and proper nouns'],
+        },
       ],
-      bullets: [
-        'Abakada (20): a b k d e g h i l m n ng o p r s t u w y',
-        'Modern Filipino (28): the abakada plus c f j ñ q v x z, and with the Latin order.',
-        'Do not panic about the loanword letters. Learn them as vocabulary when they appear.',
-      ],
+      note: 'You do not need to memorise the added letters separately: learn them as they appear in vocabulary.',
     },
     {
       type: 'pattern',

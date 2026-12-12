@@ -136,12 +136,30 @@ export const reviewSectionSchema = z.object({
 });
 export type ReviewSection = z.infer<typeof reviewSectionSchema>;
 
+export const tableRowSchema = z.object({
+  label: z.string().min(1),
+  values: z.array(z.string().min(1)).min(1),
+});
+export type TableRow = z.infer<typeof tableRowSchema>;
+
+export const tableSectionSchema = z.object({
+  type: z.literal('table'),
+  ...sectionBase,
+  title: z.string().min(1),
+  description: z.string().optional(),
+  columns: z.array(z.string().min(1)).min(1),
+  rows: z.array(tableRowSchema).min(1),
+  note: z.string().optional(),
+});
+export type TableSection = z.infer<typeof tableSectionSchema>;
+
 export const lessonSectionSchema = z.discriminatedUnion('type', [
   textSectionSchema,
   patternSectionSchema,
   dialogueSectionSchema,
   calloutSectionSchema,
   reviewSectionSchema,
+  tableSectionSchema,
 ]);
 export type LessonSection = z.infer<typeof lessonSectionSchema>;
 

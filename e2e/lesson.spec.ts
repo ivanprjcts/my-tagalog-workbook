@@ -40,7 +40,14 @@ test('lesson renders and the first practice question gives feedback', async ({ p
   await expect(page.getByText('/aˈma/').first()).toBeVisible();
   await expect(page.getByText('/ˈoɾas/').first()).toBeVisible();
   await expect(page.getByText('/ˈulo/').first()).toBeVisible();
-  await expect(page.locator('mark')).toHaveCount(5);
+  const vowels = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Five vowels: a, e, i, o, u' }) });
+  await expect(vowels.locator('mark')).toHaveCount(5);
+
+  const alphabetTable = page.getByRole('table').filter({ hasText: 'Abakada (20 letters)' });
+  await expect(alphabetTable).toBeVisible();
+  await expect(alphabetTable.getByRole('row', { name: /Added letters/ })).toContainText('c f j ñ q v x z');
 
   const practice = page.locator('#practice');
   await expect(practice).toBeVisible();
