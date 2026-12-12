@@ -84,6 +84,12 @@ export function LessonView({
             <Badge tone="neutral">Lesson {lesson.order}</Badge>
             <Badge tone="neutral">{lesson.estimatedMinutes} min</Badge>
             {lessonProgress.status === 'completed' && <Badge tone="accent">Completed</Badge>}
+            <Link
+              href={`/units/${lesson.unitId}`}
+              className="ml-auto text-sm font-semibold text-ink-muted hover:text-accent-strong"
+            >
+              ← Back to unit
+            </Link>
           </div>
           <h1 className="mt-4 text-3xl font-black leading-tight text-ink sm:text-4xl">{lesson.title}</h1>
           {lesson.subtitle && <p className="mt-2 text-lg font-semibold text-accent-strong">{lesson.subtitle}</p>}
@@ -112,12 +118,6 @@ export function LessonView({
                 ))}
               </ul>
             </div>
-          </div>
-
-          <div className="mt-5 flex flex-wrap gap-2 no-print">
-            <Link href={`/units/${lesson.unitId}`} className={buttonStyles('ghost', 'sm')}>
-              Back to unit
-            </Link>
           </div>
         </div>
       </header>
