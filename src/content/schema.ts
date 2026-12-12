@@ -153,6 +153,29 @@ export const tableSectionSchema = z.object({
 });
 export type TableSection = z.infer<typeof tableSectionSchema>;
 
+export const syllableDrillSchema = z.object({
+  consonant: z.string().min(1),
+  syllables: z.array(z.string().min(1)).min(2),
+});
+export type SyllableDrill = z.infer<typeof syllableDrillSchema>;
+
+export const syllableWordSchema = z.object({
+  word: z.string().min(1),
+  english: z.string().min(1),
+  syllables: z.array(z.string().min(1)).min(2),
+});
+export type SyllableWord = z.infer<typeof syllableWordSchema>;
+
+export const syllablesSectionSchema = z.object({
+  type: z.literal('syllables'),
+  ...sectionBase,
+  title: z.string().min(1),
+  description: z.string().optional(),
+  drills: z.array(syllableDrillSchema).min(1).optional(),
+  words: z.array(syllableWordSchema).min(1),
+});
+export type SyllablesSection = z.infer<typeof syllablesSectionSchema>;
+
 export const lessonSectionSchema = z.discriminatedUnion('type', [
   textSectionSchema,
   patternSectionSchema,
@@ -160,6 +183,7 @@ export const lessonSectionSchema = z.discriminatedUnion('type', [
   calloutSectionSchema,
   reviewSectionSchema,
   tableSectionSchema,
+  syllablesSectionSchema,
 ]);
 export type LessonSection = z.infer<typeof lessonSectionSchema>;
 

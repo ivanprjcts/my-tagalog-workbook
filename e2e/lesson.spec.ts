@@ -49,6 +49,10 @@ test('lesson renders and the first practice question gives feedback', async ({ p
   await expect(alphabetTable).toBeVisible();
   await expect(alphabetTable.getByRole('row', { name: /Added letters/ })).toContainText('c f j ñ q v x z');
 
+  const syllables = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Read in syllables' }) });
+  await expect(syllables.getByText('simbahan')).toBeVisible();
+  await expect(syllables.getByText('sim', { exact: true })).toBeVisible();
+
   const practice = page.locator('#practice');
   await expect(practice).toBeVisible();
   await expect(practice.getByText('Which pair is distinguished by stress alone?')).toBeVisible();

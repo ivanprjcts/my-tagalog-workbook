@@ -121,18 +121,25 @@ export const lesson01SoundsAndSpelling: Lesson = {
       },
     },
     {
-      type: 'text',
+      type: 'syllables',
       title: 'Read in syllables',
-      paragraphs: [
+      description:
         'Tagalog words are built from syllables. Read them one syllable at a time, then join them. This is especially useful with long words and loanwords.',
-        'Practise these syllable rows aloud: ba-be-bi-bo-bu, ka-ke-ki-ko-ku, nga-nge-ngi-ngo-ngu.',
+      drills: [
+        { consonant: 'b', syllables: ['ba', 'be', 'bi', 'bo', 'bu'] },
+        { consonant: 'k', syllables: ['ka', 'ke', 'ki', 'ko', 'ku'] },
+        { consonant: 'ng', syllables: ['nga', 'nge', 'ngi', 'ngo', 'ngu'] },
       ],
-      bullets: [
-        'bahay → ba-hay',
-        'maganda → ma-gan-da',
-        'isda → is-da',
-        'simbahan → sim-ba-han',
-        'Magandang umaga → Ma-gan-dang u-ma-ga',
+      words: [
+        { word: 'bahay', syllables: ['ba', 'hay'], english: 'house' },
+        { word: 'maganda', syllables: ['ma', 'gan', 'da'], english: 'beautiful' },
+        { word: 'isda', syllables: ['is', 'da'], english: 'fish' },
+        { word: 'simbahan', syllables: ['sim', 'ba', 'han'], english: 'church' },
+        {
+          word: 'Magandang umaga',
+          syllables: ['Ma', 'gan', 'dang', 'u', 'ma', 'ga'],
+          english: 'Good morning',
+        },
       ],
     },
     {

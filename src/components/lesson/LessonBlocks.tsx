@@ -1,7 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import type { DialogueSection, LessonSection, PatternSection, TableSection, TextSection } from '@/content/schema';
+import { Fragment, useState } from 'react';
+import type {
+  DialogueSection,
+  LessonSection,
+  PatternSection,
+  SyllablesSection,
+  TableSection,
+  TextSection,
+} from '@/content/schema';
 import { Callout } from '@/components/ui/Callout';
 import { InlineText } from '@/components/ui/InlineText';
 import { PRONUNCIATIONS } from '@/content/pronunciations';
@@ -147,6 +154,70 @@ function TableBlock({ section }: { section: TableSection }) {
   );
 }
 
+function SyllablesBlock({ section }: { section: SyllablesSection }) {
+  return (
+    <section>
+      <SectionTitle>{section.title}</SectionTitle>
+      {section.description && (
+        <p className="mb-5 max-w-3xl leading-relaxed text-ink-muted">
+          <InlineText text={section.description} />
+        </p>
+      )}
+
+      {section.drills && (
+        <div className="mb-5 grid gap-3 sm:grid-cols-3">
+          {section.drills.map((drill) => (
+            <div key={drill.consonant} className="rounded-xl border border-line bg-paper p-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-muted">
+                <span className="font-mono text-base font-black normal-case tracking-normal text-accent-strong">
+                  {drill.consonant}
+                </span>
+                <span>+ vowels</span>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {drill.syllables.map((syllable) => (
+                  <span
+                    key={syllable}
+                    className="rounded-md border border-line bg-white px-2 py-1 font-mono text-sm font-semibold text-ink"
+                  >
+                    {syllable}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {section.words.map((item) => (
+          <li key={item.word} className="rounded-xl border border-line bg-white p-4 shadow-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <span className="text-lg font-black text-ink">{item.word}</span>
+              <span className="text-sm text-ink-muted">{item.english}</span>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              {item.syllables.map((syllable, index) => (
+                <Fragment key={`${item.word}-${syllable}-${index}`}>
+                  {index > 0 && (
+                    <span aria-hidden="true" className="text-sm text-ink-muted">
+                      ·
+                    </span>
+                  )}
+                  <span className="rounded-lg border border-emerald-200 bg-accent-soft px-2.5 py-1 font-mono text-sm font-bold text-accent-strong">
+                    {syllable}
+                  </span>
+                </Fragment>
+              ))}
+            </div>
+            <span className="sr-only">Read as {item.syllables.join('-')}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function DialogueBlock({
   section,
   translationsDefaultVisible,
@@ -250,6 +321,8 @@ export function LessonSectionView({
       return <ReviewBlock section={section} />;
     case 'table':
       return <TableBlock section={section} />;
+    case 'syllables':
+      return <SyllablesBlock section={section} />;
     default:
       return null;
   }
