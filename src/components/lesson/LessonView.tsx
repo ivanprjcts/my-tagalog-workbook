@@ -115,9 +115,6 @@ export function LessonView({
           </div>
 
           <div className="mt-5 flex flex-wrap gap-2 no-print">
-            <button type="button" onClick={() => window.print()} className={buttonStyles('secondary', 'sm')}>
-              Print worksheet
-            </button>
             <Link href={`/units/${lesson.unitId}`} className={buttonStyles('ghost', 'sm')}>
               Back to unit
             </Link>
