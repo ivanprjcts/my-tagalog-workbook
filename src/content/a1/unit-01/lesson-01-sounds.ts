@@ -82,7 +82,6 @@ export const lesson01SoundsAndSpelling: Lesson = {
           values: ['Native Tagalog words', 'Native words, plus Spanish and English loanwords and proper nouns'],
         },
       ],
-      note: 'You do not need to memorise the added letters separately: learn them as they appear in vocabulary.',
     },
     {
       type: 'pattern',
