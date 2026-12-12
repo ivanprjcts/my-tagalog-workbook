@@ -1,6 +1,36 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const LESSON = '/units/unit-1/lessons/sounds-and-spelling';
+
+async function completeSoundsLessonCheck(page: Page) {
+  const check = page.locator('#lesson-check');
+
+  await check.getByLabel('28 letters', { exact: true }).check();
+  await check.getByRole('button', { name: 'Check answer' }).click();
+  await check.getByRole('button', { name: 'Next question' }).click();
+
+  await check.getByLabel('Ng', { exact: true }).check();
+  await check.getByRole('button', { name: 'Check answer' }).click();
+  await check.getByRole('button', { name: 'Next question' }).click();
+
+  await check.getByLabel('salita', { exact: true }).check();
+  await check.getByRole('button', { name: 'Check answer' }).click();
+  await check.getByRole('button', { name: 'Next question' }).click();
+
+  await check.getByPlaceholder('Type the missing word').fill('bahay');
+  await check.getByRole('button', { name: 'Check answer' }).click();
+  await check.getByRole('button', { name: 'Next question' }).click();
+
+  await check.getByLabel('Match for a').selectOption({ label: 'a vowel' });
+  await check.getByLabel('Match for b').selectOption({ label: 'a consonant' });
+  await check.getByLabel('Match for ng').selectOption({ label: 'the /ŋ/ sound' });
+  await check.getByRole('button', { name: 'Check answer' }).click();
+  await check.getByRole('button', { name: 'Next question' }).click();
+
+  await check.getByLabel('Good evening').check();
+  await check.getByRole('button', { name: 'Check answer' }).click();
+  await check.getByRole('button', { name: 'Finish' }).click();
+}
 
 test('lesson renders and the first practice question gives feedback', async ({ page }) => {
   await page.goto(LESSON);
@@ -38,39 +68,31 @@ test('shuffled lesson options hydrate without a mismatch warning', async ({ page
 
 test('lesson check records completion and survives a reload', async ({ page }) => {
   await page.goto(LESSON);
+  await completeSoundsLessonCheck(page);
+
   const check = page.locator('#lesson-check');
-
-  await check.getByLabel('28 letters', { exact: true }).check();
-  await check.getByRole('button', { name: 'Check answer' }).click();
-  await check.getByRole('button', { name: 'Next question' }).click();
-
-  await check.getByLabel('Ng', { exact: true }).check();
-  await check.getByRole('button', { name: 'Check answer' }).click();
-  await check.getByRole('button', { name: 'Next question' }).click();
-
-  await check.getByLabel('salita', { exact: true }).check();
-  await check.getByRole('button', { name: 'Check answer' }).click();
-  await check.getByRole('button', { name: 'Next question' }).click();
-
-  await check.getByPlaceholder('Type the missing word').fill('bahay');
-  await check.getByRole('button', { name: 'Check answer' }).click();
-  await check.getByRole('button', { name: 'Next question' }).click();
-
-  await check.getByLabel('Match for a').selectOption({ label: 'a vowel' });
-  await check.getByLabel('Match for b').selectOption({ label: 'a consonant' });
-  await check.getByLabel('Match for ng').selectOption({ label: 'the /ŋ/ sound' });
-  await check.getByRole('button', { name: 'Check answer' }).click();
-  await check.getByRole('button', { name: 'Next question' }).click();
-
-  await check.getByLabel('Good evening').check();
-  await check.getByRole('button', { name: 'Check answer' }).click();
-  await check.getByRole('button', { name: 'Finish' }).click();
-
   await expect(check.getByText('Passed', { exact: true })).toBeVisible();
   await expect(check.getByRole('heading', { name: /100%/ })).toBeVisible();
 
   await page.reload();
   await expect(page.getByText('Completed', { exact: true }).first()).toBeVisible();
+});
+
+test('unit page shows completed progress after a lesson check', async ({ page }) => {
+  await page.goto(LESSON);
+  await completeSoundsLessonCheck(page);
+  await expect(page.locator('#lesson-check').getByText('Passed', { exact: true })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Back to unit' }).click();
+  await expect(page.getByRole('heading', { name: 'Sounds & Survival', level: 1 })).toBeVisible();
+
+  const card = page.getByRole('link', { name: /Sounds and spelling/ }).first();
+  await expect(card.getByText('Completed', { exact: true })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: '1 of 6 lessons complete' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Continue unit' })).toHaveAttribute(
+    'href',
+    '/units/unit-1/lessons/greetings-and-politeness',
+  );
 });
 
 test('lesson audio uses a pre-recorded Tagalog file', async ({ page }) => {
@@ -195,6 +217,14 @@ test('unit quiz unlocks and grades the first question', async ({ page }) => {
 test('lesson page has no horizontal overflow at 390px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(LESSON);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});
+
+test('unit page has no horizontal overflow at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/units/unit-1');
+  await expect(page.getByText('Your progress')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
 });

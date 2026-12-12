@@ -4,8 +4,9 @@ import { getUnit } from '@/content/a1';
 import { A1_OUTLINE } from '@/content/a1/outline';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { LessonCard } from '@/components/LessonCard';
 import { UnitQuizLink } from '@/components/lesson/UnitQuizLink';
+import { UnitActions } from '@/components/unit/UnitActions';
+import { UnitLessons } from '@/components/unit/UnitLessons';
 import { Badge } from '@/components/ui/Badge';
 import { buttonStyles } from '@/components/ui/Button';
 import { Callout } from '@/components/ui/Callout';
@@ -28,6 +29,17 @@ export default async function UnitDetailPage({ params }: UnitDetailPageProps) {
   const availableLessons = unit?.lessons ?? [];
   const availableTitles = new Set(availableLessons.map((lesson) => lesson.title));
 
+  const lessonCards = availableLessons.map((lesson) => ({
+    id: lesson.id,
+    slug: lesson.slug,
+    unitId: lesson.unitId,
+    order: lesson.order,
+    title: lesson.title,
+    description: lesson.description,
+    estimatedMinutes: lesson.estimatedMinutes,
+  }));
+  const lessonActions = availableLessons.map((lesson) => ({ id: lesson.id, slug: lesson.slug }));
+
   return (
     <div>
       <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
@@ -47,17 +59,11 @@ export default async function UnitDetailPage({ params }: UnitDetailPageProps) {
         }
         actions={
           unit ? (
-            <>
-              <Link
-                href={`/units/${outline.id}/lessons/${availableLessons[0].slug}`}
-                className={buttonStyles('primary', 'md')}
-              >
-                Start this unit
-              </Link>
-              {availableLessons.length === outline.lessonTitles.length && (
-                <UnitQuizLink unitId={outline.id} lessonIds={availableLessons.map((lesson) => lesson.id)} />
-              )}
-            </>
+            <UnitActions
+              unitId={outline.id}
+              lessons={lessonActions}
+              showQuiz={availableLessons.length === outline.lessonTitles.length}
+            />
           ) : (
             <Link href="/units/unit-1" className={buttonStyles('secondary', 'md')}>
               Go to Unit 1
@@ -92,11 +98,7 @@ export default async function UnitDetailPage({ params }: UnitDetailPageProps) {
             </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {availableLessons.map((lesson) => (
-              <LessonCard key={lesson.id} lesson={lesson} available />
-            ))}
-          </div>
+          <UnitLessons lessons={lessonCards} />
 
           <div className="mt-6 space-y-2">
             {outline.lessonTitles.map((title, index) => {

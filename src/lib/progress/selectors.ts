@@ -1,6 +1,6 @@
 import { dayKey } from './storage';
 import { isCardDue, isCardMastered, isCardNew } from './srs';
-import type { CardProgress, ProgressState, ProgressStats } from './types';
+import type { CardProgress, LessonProgress, ProgressState, ProgressStats } from './types';
 
 export function getLessonProgress(state: ProgressState, lessonId: string) {
   return (
@@ -12,6 +12,48 @@ export function getLessonProgress(state: ProgressState, lessonId: string) {
       updatedAt: 0,
     }
   );
+}
+
+export type UnitPrimaryAction = 'start' | 'continue' | 'review';
+
+export interface UnitProgressSummary {
+  totalLessons: number;
+  lessonsCompleted: number;
+  lessonsInProgress: number;
+  completionPercent: number;
+  hasStarted: boolean;
+  allComplete: boolean;
+  action: UnitPrimaryAction;
+  nextLessonId?: string;
+}
+
+/**
+ * Summarises the learner's progress through the published lessons of a unit.
+ * Unpublished lessons are deliberately not passed in, so they never count as
+ * incomplete work.
+ */
+export function getUnitProgressSummary(state: ProgressState, lessonIds: string[]): UnitProgressSummary {
+  const lessons: LessonProgress[] = lessonIds.map((lessonId) => getLessonProgress(state, lessonId));
+  const completed = lessons.filter((lesson) => lesson.status === 'completed').length;
+  const inProgress = lessons
+    .filter((lesson) => lesson.status === 'in-progress')
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  const firstIncomplete = lessons.find((lesson) => lesson.status !== 'completed');
+  const allComplete = lessons.length > 0 && completed === lessons.length;
+  const hasStarted = completed > 0 || inProgress.length > 0;
+
+  return {
+    totalLessons: lessons.length,
+    lessonsCompleted: completed,
+    lessonsInProgress: inProgress.length,
+    completionPercent: lessons.length > 0 ? Math.round((completed / lessons.length) * 100) : 0,
+    hasStarted,
+    allComplete,
+    action: allComplete ? 'review' : hasStarted ? 'continue' : 'start',
+    nextLessonId: allComplete
+      ? lessons[0]?.lessonId
+      : inProgress[0]?.lessonId ?? firstIncomplete?.lessonId ?? lessons[0]?.lessonId,
+  };
 }
 
 export function getQuizProgress(state: ProgressState, quizId: string) {
