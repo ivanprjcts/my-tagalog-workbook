@@ -140,6 +140,11 @@ export const lesson01SoundsAndSpelling: Lesson = {
           syllables: ['Ma', 'gan', 'dang', 'u', 'ma', 'ga'],
           english: 'Good morning',
         },
+        {
+          word: 'salamat',
+          syllables: ['sa', 'la', 'mat'],
+          english: 'thank you',
+        },
       ],
       contrasts: [
         {
