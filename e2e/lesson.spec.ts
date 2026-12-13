@@ -55,6 +55,7 @@ test('lesson renders and the first practice question gives feedback', async ({ p
   await expect(syllables.getByRole('heading', { name: 'Spanish-speaker watch-outs' })).toBeVisible();
   await expect(syllables.getByText('eskuwela')).toBeVisible();
   await expect(syllables.getByText('sil', { exact: true })).toBeVisible();
+  await expect(page.getByText('Bagong estudyante ka ba?')).toBeVisible();
 
   const practice = page.locator('#practice');
   await expect(practice).toBeVisible();
