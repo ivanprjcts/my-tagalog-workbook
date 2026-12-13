@@ -226,14 +226,17 @@ function SyllablesBlock({ section }: { section: SyllablesSection }) {
       </ul>
 
       {section.contrasts && (
-        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
-          <h3 className="text-base font-bold text-amber-900">Spanish-speaker watch-outs</h3>
+        <div className="mt-8 border-t border-line pt-6">
+          <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-4 w-1 rounded-full bg-amber-400" />
+            <h3 className="text-base font-bold text-ink">Spanish-speaker watch-outs</h3>
+          </div>
           <p className="mt-1 text-sm text-ink-muted">
             These words look familiar, but Tagalog keeps the consonants and vowels in different syllables.
           </p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {section.contrasts.map((item) => (
-              <li key={item.word} className="rounded-lg border border-line bg-white p-4">
+              <li key={item.word} className="rounded-xl border border-line bg-white p-4 shadow-sm">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <span className="text-base font-black text-ink">{item.word}</span>
                   <span className="text-sm text-ink-muted">{item.english}</span>
