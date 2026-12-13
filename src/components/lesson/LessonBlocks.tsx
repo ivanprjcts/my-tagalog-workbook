@@ -290,7 +290,7 @@ function DialogueBlock({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-widest text-accent-strong">{line.speaker}</span>
-              <AudioButton text={line.audioText ?? line.tagalog} compact label="Audio" />
+              <AudioButton text={line.audioText ?? line.tagalog} speaker={line.speaker} compact label="Audio" />
             </div>
             <p className="mt-1 text-lg font-semibold leading-snug text-ink">{line.tagalog}</p>
             {showEnglish && <p className="mt-1 text-sm text-ink-muted">{line.english}</p>}

@@ -10,8 +10,8 @@ The workbook ships pre-generated Tagalog audio so playback does not depend on th
   - pattern examples
   - listening and dictation prompts
 - It renders each unique text to `public/audio/<sha1>.mp3`.
-- It writes `src/content/audio-manifest.ts`, mapping the exact text to the file.
-- `AudioButton` plays the recording first. If a file is missing or fails, it falls back to the browser's `fil-PH`/`tl-PH` voice, then shows a message if neither is available.
+- Dialogue lines are also rendered per speaker, with Ana, Mrs. Reyes, Carla and the Vendor using the default voice and Ben and Lito using a second voice. These recordings are written to `DIALOGUE_AUDIO_MANIFEST` in the same generated file, keyed by speaker and text.
+- `AudioButton` plays the speaker-specific recording for dialogue lines, then the general recording, then falls back to the browser's `fil-PH`/`tl-PH` voice. The device fallback also lowers the pitch for Ben and Lito so the two speakers remain distinguishable.
 
 ## Stress and glottal-stop minimal pairs
 
@@ -47,6 +47,12 @@ The script skips files that already exist and is safe to re-run. Change the voic
 
 ```bash
 TAGALOG_TTS_VOICE=fil-PH-AngeloNeural TAGALOG_TTS_RATE=-10% npm run audio:generate
+```
+
+Dialogue speakers use `SPEAKER_VOICES` in the script. Override the second voice (used by Ben and Lito) with:
+
+```bash
+TAGALOG_TTS_SECOND_VOICE=fil-PH-AngeloNeural npm run audio:generate
 ```
 
 Available Filipino voices at the time of writing: `fil-PH-BlessicaNeural` and `fil-PH-AngeloNeural`.

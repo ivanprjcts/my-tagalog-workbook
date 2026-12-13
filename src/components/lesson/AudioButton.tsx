@@ -2,12 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { cn } from '@/components/ui/cn';
-import { AUDIO_MANIFEST } from '@/content/audio-manifest';
+import { AUDIO_MANIFEST, DIALOGUE_AUDIO_MANIFEST } from '@/content/audio-manifest';
 import { AUDIO_OVERRIDES } from '@/content/audio-overrides';
 import { useAudioEnabled } from './AudioContext';
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 let activeAudio: HTMLAudioElement | null = null;
+
+const ALTERNATE_SPEAKERS = new Set(['Ben', 'Lito']);
+
+function speakerPitch(speaker?: string): number {
+  if (!speaker) return 1;
+  return ALTERNATE_SPEAKERS.has(speaker) ? 0.8 : 1.05;
+}
 
 function findTagalogVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
   return (
@@ -31,12 +38,14 @@ function getVoices(): Promise<SpeechSynthesisVoice[]> {
 
 export function AudioButton({
   text,
+  speaker,
   label = 'Listen',
   rate = 0.9,
   compact = false,
   className,
 }: {
   text: string;
+  speaker?: string;
   label?: string;
   rate?: number;
   compact?: boolean;
@@ -71,6 +80,7 @@ export function AudioButton({
     utterance.voice = voice;
     utterance.lang = voice.lang;
     utterance.rate = rate;
+    utterance.pitch = speakerPitch(speaker);
     window.speechSynthesis.speak(utterance);
     setMessage('');
   };
@@ -82,7 +92,10 @@ export function AudioButton({
       return;
     }
 
-    const recorded = AUDIO_OVERRIDES[text] ?? AUDIO_MANIFEST[text];
+    const recorded =
+      (speaker ? DIALOGUE_AUDIO_MANIFEST[speaker]?.[text] : undefined) ??
+      AUDIO_OVERRIDES[text] ??
+      AUDIO_MANIFEST[text];
     if (!recorded) {
       await speakWithDevice();
       return;
